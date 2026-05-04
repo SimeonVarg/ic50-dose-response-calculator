@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1 {
+    @apply text-3xl font-bold tracking-tight text-gray-900;
+  }
+
+  h2 {
+    @apply text-lg font-semibold text-gray-900;
+  }
+
+  h3 {
+    @apply text-base font-medium text-gray-800;
+  }
+}
+
+@layer utilities {
+  .gradient-text {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(135deg, #2563eb 0%, #7c3aed 50%, #6366f1 100%);
+  }
+
+  .gradient-border {
+    @apply relative;
+  }
+
+  .gradient-border::after {
+    content: '';
+    @apply absolute bottom-0 left-0 right-0 h-px;
+    background: linear-gradient(to right, #2563eb, #7c3aed);
+  }
+
+  .gradient-accent {
+    background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+  }
+
+  .gradient-subtle-bg {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 40%, #eef2ff 100%);
+  }
+
+  .card-elevated {
+    @apply rounded-xl border border-gray-200 bg-white shadow-sm;
+  }
+}
+
+@layer components {
+  /* Smooth transitions for all interactive elements */
+  button, a, input, [role="button"] {
+    @apply transition-all duration-200;
+  }
+}
