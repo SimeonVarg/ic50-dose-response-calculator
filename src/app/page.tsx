@@ -58,6 +58,9 @@ export default function Home() {
             <span className="gradient-text">IC50</span>{' '}
             <span className="text-gray-900">Dose-Response Calculator</span>
           </h1>
+          <p className="mx-auto mt-3 text-sm font-medium text-gray-400">
+            Made by Amrith Rajesh and Simeon Varghese
+          </p>
           <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-gray-500">
             Upload plate reader CSV data to compute IC50 values via 4-parameter
             logistic regression. Visualize sigmoidal dose-response curves instantly.
