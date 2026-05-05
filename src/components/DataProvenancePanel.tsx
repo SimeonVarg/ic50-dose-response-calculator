@@ -40,7 +40,8 @@ export default function DataProvenancePanel({
   function concentrationIsUsed(rawValue: string): boolean {
     const num = Number(rawValue?.trim());
     if (isNaN(num) || !isFinite(num)) return false;
-    for (const used of usedConcentrations) {
+    const usedArray = Array.from(usedConcentrations);
+    for (const used of usedArray) {
       const relDiff = Math.abs(num - used) / Math.max(Math.abs(used), 1e-10);
       if (relDiff <= 0.001) return true;
     }
