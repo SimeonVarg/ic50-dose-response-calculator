@@ -7,11 +7,9 @@ import {
   Scatter,
   XAxis,
   YAxis,
-  CartesianGrid,
   Tooltip,
   ReferenceLine,
   ResponsiveContainer,
-  Brush,
   Legend,
 } from 'recharts';
 import type { NormalizedDataPoint, CurvePoint } from '@/types';
@@ -45,14 +43,14 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
       : data.predictedViability;
 
   return (
-    <div className="rounded border border-gray-200 bg-white p-2 shadow-sm">
-      <p className="text-sm text-gray-700">
-        <span className="font-medium">Concentration:</span>{' '}
-        {concentration.toExponential(3)}
+    <div className="rounded border border-clinical-700 bg-clinical-900 px-3 py-2 shadow-lg">
+      <p className="text-xs text-clinical-400">
+        <span className="text-clinical-300">Conc:</span>{' '}
+        <span className="font-mono text-teal-400">{concentration.toExponential(2)}</span>
       </p>
-      <p className="text-sm text-gray-700">
-        <span className="font-medium">Viability:</span>{' '}
-        {viability.toFixed(2)}%
+      <p className="text-xs text-clinical-400 mt-0.5">
+        <span className="text-clinical-300">Viability:</span>{' '}
+        <span className="font-mono text-white">{viability.toFixed(1)}%</span>
       </p>
     </div>
   );
@@ -65,15 +63,15 @@ export default function DoseResponseChart({
   chartTitle = 'Dose-Response Curve',
 }: DoseResponseChartProps) {
   return (
-    <div className="w-full rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
-      <h2 className="mb-4 text-center text-lg font-semibold text-gray-900">
-        {chartTitle}
-      </h2>
-      <ResponsiveContainer width="100%" height={400}>
+    <div className="w-full surface-primary rounded-lg p-6 sm:p-8">
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-clinical-400">{chartTitle}</h2>
+        <span className="font-mono text-xs text-clinical-500">log₁₀ scale</span>
+      </div>
+      <ResponsiveContainer width="100%" height={420}>
         <ComposedChart
-          margin={{ top: 20, right: 30, bottom: 60, left: 60 }}
+          margin={{ top: 16, right: 24, bottom: 48, left: 56 }}
         >
-          <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
           <XAxis
             dataKey="concentration"
             type="number"
@@ -83,64 +81,69 @@ export default function DoseResponseChart({
             label={{
               value: 'Concentration (M)',
               position: 'insideBottom',
-              offset: -10,
-              style: { fontSize: 12, fill: '#4b5563' },
+              offset: -8,
+              style: { fontSize: 11, fill: '#64748b', fontFamily: 'IBM Plex Mono' },
             }}
             tickFormatter={(value: number) => value.toExponential(0)}
-            stroke="#6b7280"
-            tick={{ fontSize: 11 }}
+            stroke="#334155"
+            tick={{ fontSize: 10, fill: '#64748b', fontFamily: 'IBM Plex Mono' }}
+            axisLine={{ stroke: '#334155' }}
+            tickLine={{ stroke: '#334155' }}
           />
           <YAxis
             dataKey="predictedViability"
             type="number"
-            domain={[0, 'auto']}
+            domain={['auto', 'auto']}
             label={{
               value: 'Viability (%)',
               angle: -90,
               position: 'insideLeft',
-              offset: -10,
-              style: { fontSize: 12, fill: '#4b5563' },
+              offset: -8,
+              style: { fontSize: 11, fill: '#64748b', fontFamily: 'IBM Plex Mono' },
             }}
-            stroke="#6b7280"
-            tick={{ fontSize: 11 }}
+            stroke="#334155"
+            tick={{ fontSize: 10, fill: '#64748b', fontFamily: 'IBM Plex Mono' }}
+            axisLine={{ stroke: '#334155' }}
+            tickLine={{ stroke: '#334155' }}
           />
           <Tooltip content={<CustomTooltip />} />
-          <Legend verticalAlign="top" height={36} />
+          <Legend
+            verticalAlign="top"
+            height={32}
+            wrapperStyle={{ fontSize: 11, color: '#94a3b3' }}
+          />
           <ReferenceLine
             x={ic50}
-            stroke="#ef4444"
-            strokeDasharray="5 5"
+            stroke="#14b8a6"
+            strokeDasharray="4 4"
             strokeWidth={1.5}
             label={{
-              value: `IC50: ${ic50.toExponential(3)}`,
+              value: `IC50: ${ic50.toExponential(2)}`,
               position: 'top',
-              fill: '#ef4444',
-              fontSize: 11,
+              fill: '#14b8a6',
+              fontSize: 10,
+              fontFamily: 'IBM Plex Mono',
             }}
           />
           <Line
             data={curvePoints}
             dataKey="predictedViability"
             type="monotone"
-            stroke="#3b82f6"
-            strokeWidth={2}
+            stroke="#f0fdfa"
+            strokeWidth={2.5}
             dot={false}
-            name="Fitted Curve"
+            name="4PL Fit"
             isAnimationActive={false}
           />
           <Scatter
             data={normalizedData}
             dataKey="viabilityPercent"
-            fill="#8b5cf6"
-            name="Data Points"
-            shape="circle"
+            fill="#5eead4"
+            fillOpacity={0.5}
+            stroke="#14b8a6"
+            strokeWidth={1.5}
+            name="Observed"
             isAnimationActive={false}
-          />
-          <Brush
-            dataKey="concentration"
-            height={20}
-            stroke="#9ca3af"
-            y={360}
           />
         </ComposedChart>
       </ResponsiveContainer>

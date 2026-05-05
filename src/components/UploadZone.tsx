@@ -76,7 +76,6 @@ export function UploadZone({ onFileAccepted, onError, state, errorMessage }: Upl
       if (files && files.length > 0) {
         handleFile(files[0]);
       }
-      // Reset input so the same file can be re-selected
       e.target.value = '';
     },
     [handleFile]
@@ -85,13 +84,13 @@ export function UploadZone({ onFileAccepted, onError, state, errorMessage }: Upl
   const borderClasses = (() => {
     switch (effectiveState) {
       case 'drag-hover':
-        return 'border-blue-500 bg-blue-50/50 border-solid shadow-md shadow-blue-100';
+        return 'border-teal-500 bg-teal-950/30';
       case 'processing':
-        return 'border-gray-200 bg-gray-50 border-dashed';
+        return 'border-clinical-700 bg-clinical-900/50';
       case 'error':
-        return 'border-red-400 bg-red-50 border-solid';
+        return 'border-amber-700/60 bg-amber-950/20';
       default:
-        return 'border-gray-200 hover:border-blue-300 hover:shadow-sm bg-white border-dashed';
+        return 'border-clinical-700/60 hover:border-clinical-500 bg-clinical-900/40';
     }
   })();
 
@@ -113,7 +112,7 @@ export function UploadZone({ onFileAccepted, onError, state, errorMessage }: Upl
         }
       }}
       aria-label="Upload CSV file"
-      className={`relative flex flex-col items-center justify-center w-full min-h-[240px] rounded-xl border-2 transition-all duration-200 ${borderClasses} ${cursorClass} p-8`}
+      className={`relative flex flex-col items-center justify-center w-full min-h-[200px] rounded-lg border border-dashed transition-all duration-150 ${borderClasses} ${cursorClass} p-8`}
     >
       <input
         ref={fileInputRef}
@@ -125,36 +124,38 @@ export function UploadZone({ onFileAccepted, onError, state, errorMessage }: Upl
         tabIndex={-1}
       />
 
+      {/* Marching-ants SVG overlay on drag-hover */}
+      {effectiveState === 'drag-hover' && (
+        <svg
+          className="absolute inset-0 w-full h-full pointer-events-none rounded-lg overflow-hidden"
+          aria-hidden="true"
+        >
+          <rect
+            x="1"
+            y="1"
+            width="calc(100% - 2px)"
+            height="calc(100% - 2px)"
+            rx="7"
+            fill="none"
+            stroke="#14b8a6"
+            strokeWidth="2"
+            strokeDasharray="8 4"
+            className="motion-safe:animate-[marchingAnts_1s_linear_infinite]"
+          />
+        </svg>
+      )}
+
       {state === 'processing' ? (
         <div className="flex flex-col items-center gap-3">
-          <svg
-            className="animate-spin h-10 w-10 text-blue-500"
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <circle
-              className="opacity-25"
-              cx="12"
-              cy="12"
-              r="10"
-              stroke="currentColor"
-              strokeWidth="4"
-            />
-            <path
-              className="opacity-75"
-              fill="currentColor"
-              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-            />
-          </svg>
-          <p className="text-sm text-gray-600 font-medium">Processing file…</p>
+          <div className="h-1 w-32 rounded-full bg-clinical-800 overflow-hidden">
+            <div className="h-full w-2/3 bg-teal-500 rounded-full animate-pulse" />
+          </div>
+          <p className="text-xs text-clinical-400 font-mono">Processing…</p>
         </div>
       ) : (
         <div className="flex flex-col items-center gap-3">
-          {/* Upload icon */}
           <svg
-            className={`h-12 w-12 ${effectiveState === 'drag-hover' ? 'text-blue-500' : effectiveState === 'error' ? 'text-red-400' : 'text-gray-400'}`}
+            className={`h-8 w-8 ${effectiveState === 'drag-hover' ? 'text-teal-400' : effectiveState === 'error' ? 'text-amber-500' : 'text-clinical-500'}`}
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
             viewBox="0 0 24 24"
@@ -170,20 +171,20 @@ export function UploadZone({ onFileAccepted, onError, state, errorMessage }: Upl
           </svg>
 
           {effectiveState === 'drag-hover' ? (
-            <p className="text-sm text-blue-600 font-medium">Drop your file here</p>
+            <p className="text-sm text-teal-400 font-medium">Release to upload</p>
           ) : (
             <>
-              <p className="text-sm text-gray-700 font-medium">
-                Drag and drop your CSV file here
+              <p className="text-sm text-clinical-300">
+                Drop CSV here or <span className="text-teal-400 underline underline-offset-2">browse</span>
               </p>
-              <p className="text-xs text-gray-500">
-                or click to browse
+              <p className="text-[11px] text-clinical-500 font-mono">
+                .csv • plate reader format
               </p>
             </>
           )}
 
           {effectiveState === 'error' && errorMessage && (
-            <p className="mt-2 text-sm text-red-600 font-medium text-center">
+            <p className="mt-2 text-xs text-amber-400 text-center">
               {errorMessage}
             </p>
           )}

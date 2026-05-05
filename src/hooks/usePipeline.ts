@@ -5,6 +5,7 @@ import type {
   PipelineStage,
   ControlValues,
   AppError,
+  ParseResult,
 } from '@/types';
 import { isValidCSVExtension } from '@/lib/validators';
 import { parseCSV } from '@/lib/csv-parser';
@@ -17,6 +18,7 @@ export interface UsePipelineReturn {
   uploadFile: (file: File) => void;
   setControls: (controls: ControlValues) => void;
   runDemo: (file: File, controls: ControlValues) => void;
+  selectColumns: (concentrationColumn: string, signalColumn: string) => void;
   reset: () => void;
 }
 
@@ -25,6 +27,8 @@ export interface UsePipelineReturn {
  *
  * Orchestrates the IC50 dose-response calculation pipeline:
  * idle → parsing → parsed → normalizing → fitting → complete
+ *
+ * When column auto-detection fails: idle → parsing → column-selection → parsed → ...
  *
  * Any stage can transition to error, preserving the previous stage context.
  */
@@ -48,7 +52,18 @@ export function usePipeline(): UsePipelineReturn {
     // Parse CSV asynchronously
     parseCSV({ file })
       .then((result) => {
-        setState({ stage: 'parsed', result });
+        if ('kind' in result && result.kind === 'column-selection') {
+          // Auto-detection failed — ask user to select columns
+          setState({
+            stage: 'column-selection',
+            headers: result.headers,
+            columnPreviews: result.columnPreviews,
+            rawCsv: result.rawCsv,
+            file,
+          });
+        } else if (!('kind' in result)) {
+          setState({ stage: 'parsed', result });
+        }
       })
       .catch((err: AppError) => {
         setState({ stage: 'error', error: err, previousStage: 'parsing' });
@@ -96,6 +111,8 @@ export function usePipeline(): UsePipelineReturn {
           fitResult,
           normalizedData: normalizedResult.data,
           curvePoints,
+          parseResult,
+          controlValues: controls,
         };
       } catch (err) {
         return {
@@ -106,6 +123,52 @@ export function usePipeline(): UsePipelineReturn {
       }
     });
   }, []);
+
+  /**
+   * Called when the user manually selects concentration and signal columns
+   * after auto-detection failed. Re-parses the file with the specified columns.
+   */
+  const selectColumns = useCallback(
+    (concentrationColumn: string, signalColumn: string) => {
+      setState((currentState) => {
+        if (currentState.stage !== 'column-selection') {
+          return currentState;
+        }
+
+        const { file } = currentState;
+
+        // Re-parse with user-specified column overrides (async, so we return current state
+        // and update asynchronously)
+        parseCSV({
+          file,
+          columnOverrides: {
+            concentrationColumn,
+            viabilityColumn: signalColumn,
+          },
+        })
+          .then((result) => {
+            if ('kind' in result && result.kind === 'column-selection') {
+              // Still can't identify — shouldn't happen with overrides, but handle gracefully
+              const error: AppError = {
+                code: 'MISSING_COLUMNS',
+                message: 'Could not parse the file with the selected columns.',
+                suggestion: 'Please verify the selected columns contain numeric data.',
+              };
+              setState({ stage: 'error', error, previousStage: 'column-selection' });
+            } else if (!('kind' in result)) {
+              setState({ stage: 'parsed', result });
+            }
+          })
+          .catch((err: AppError) => {
+            setState({ stage: 'error', error: err, previousStage: 'column-selection' });
+          });
+
+        // Return parsing state while async work runs
+        return { stage: 'parsing', file };
+      });
+    },
+    []
+  );
 
   const reset = useCallback(() => {
     setState({ stage: 'idle' });
@@ -120,9 +183,22 @@ export function usePipeline(): UsePipelineReturn {
 
     parseCSV({ file })
       .then((result) => {
+        if ('kind' in result && result.kind === 'column-selection') {
+          const error: AppError = {
+            code: 'MISSING_COLUMNS',
+            message: 'Could not identify columns in the demo file.',
+            suggestion: 'This is unexpected — please report this issue.',
+          };
+          setState({ stage: 'error', error, previousStage: 'parsing' });
+          return;
+        }
+
+        // result is now narrowed to ParseResult
+        const parseResult = result as ParseResult;
+
         try {
           const normalizedResult = normalize({
-            data: result.data,
+            data: parseResult.data,
             positiveControl: controls.positiveControl,
             negativeControl: controls.negativeControl,
           });
@@ -144,6 +220,8 @@ export function usePipeline(): UsePipelineReturn {
             fitResult,
             normalizedData: normalizedResult.data,
             curvePoints,
+            parseResult,
+            controlValues: controls,
           });
         } catch (err) {
           setState({
@@ -158,5 +236,5 @@ export function usePipeline(): UsePipelineReturn {
       });
   }, []);
 
-  return { state, uploadFile, setControls, runDemo, reset };
+  return { state, uploadFile, setControls, runDemo, selectColumns, reset };
 }

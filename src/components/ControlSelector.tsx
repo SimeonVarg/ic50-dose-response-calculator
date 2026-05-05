@@ -21,12 +21,12 @@ export default function ControlSelector({ parseResult, onSubmit }: ControlSelect
     const negValue = parseFloat(negativeControl);
 
     if (isNaN(posValue) || isNaN(negValue)) {
-      setError('Please enter valid numeric values for both controls.');
+      setError('Enter valid numeric values for both controls.');
       return;
     }
 
     if (posValue === negValue) {
-      setError('Positive and negative control values must be different to calculate relative viability.');
+      setError('Controls must differ to calculate relative viability.');
       return;
     }
 
@@ -34,20 +34,19 @@ export default function ControlSelector({ parseResult, onSubmit }: ControlSelect
   };
 
   return (
-    <div className="w-full max-w-lg mx-auto p-6 bg-white rounded-xl shadow-sm border border-gray-200">
-      <h2 className="text-lg font-semibold text-gray-900 mb-4">Specify Control Values</h2>
+    <div className="w-full max-w-md mx-auto surface-primary rounded-lg p-6">
+      <h2 className="mb-5">Control Values</h2>
 
-      {/* Data summary */}
-      <div className="mb-6 p-4 bg-gray-50 rounded-md text-sm text-gray-700">
-        <p>
-          Found <span className="font-medium text-gray-900">{parseResult.data.length}</span> data points
-          in columns: <span className="font-medium text-gray-900">{parseResult.concentrationColumn}</span>,{' '}
-          <span className="font-medium text-gray-900">{parseResult.viabilityColumn}</span>
+      {/* Data summary — dense, monospace */}
+      <div className="mb-6 px-3 py-2.5 rounded bg-clinical-800/60 border border-clinical-700/40">
+        <p className="text-xs font-mono text-clinical-400">
+          <span className="text-clinical-200">{parseResult.data.length}</span> points ·{' '}
+          <span className="text-clinical-300">{parseResult.concentrationColumn}</span>,{' '}
+          <span className="text-clinical-300">{parseResult.viabilityColumn}</span>
         </p>
         {parseResult.excludedRowCount > 0 && (
-          <p className="mt-1 text-amber-700">
-            {parseResult.excludedRowCount} row{parseResult.excludedRowCount > 1 ? 's' : ''} excluded due to
-            non-numeric values.
+          <p className="mt-1 text-xs text-amber-400/80 font-mono">
+            {parseResult.excludedRowCount} row{parseResult.excludedRowCount > 1 ? 's' : ''} excluded
           </p>
         )}
       </div>
@@ -55,7 +54,7 @@ export default function ControlSelector({ parseResult, onSubmit }: ControlSelect
       {/* Control inputs */}
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label htmlFor="positive-control" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="positive-control" className="block text-[11px] font-medium uppercase tracking-wider text-clinical-400 mb-1.5">
             Positive Control (100% viability)
           </label>
           <input
@@ -65,14 +64,14 @@ export default function ControlSelector({ parseResult, onSubmit }: ControlSelect
             value={positiveControl}
             onChange={(e) => setPositiveControl(e.target.value)}
             placeholder="e.g. 1.0"
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg shadow-sm text-sm
-                       focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="w-full px-3 py-2 bg-clinical-800/80 border border-clinical-700/60 rounded-md text-sm font-mono text-clinical-100 placeholder:text-clinical-600
+                       focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600"
             required
           />
         </div>
 
         <div>
-          <label htmlFor="negative-control" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="negative-control" className="block text-[11px] font-medium uppercase tracking-wider text-clinical-400 mb-1.5">
             Negative Control (0% viability)
           </label>
           <input
@@ -82,24 +81,23 @@ export default function ControlSelector({ parseResult, onSubmit }: ControlSelect
             value={negativeControl}
             onChange={(e) => setNegativeControl(e.target.value)}
             placeholder="e.g. 0.0"
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg shadow-sm text-sm
-                       focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="w-full px-3 py-2 bg-clinical-800/80 border border-clinical-700/60 rounded-md text-sm font-mono text-clinical-100 placeholder:text-clinical-600
+                       focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600"
             required
           />
         </div>
 
-        {/* Inline error */}
         {error && (
-          <p className="text-sm text-red-600" role="alert">
+          <p className="text-xs text-amber-400" role="alert">
             {error}
           </p>
         )}
 
         <button
           type="submit"
-          className="w-full py-2.5 px-4 bg-blue-600 text-white text-sm font-medium rounded-lg
-                     hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
-                     transition-colors shadow-sm"
+          className="w-full py-2.5 px-4 bg-teal-700 text-white text-sm font-medium rounded-md
+                     hover:bg-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 focus:ring-offset-clinical-900
+                     transition-colors"
         >
           Calculate IC50
         </button>

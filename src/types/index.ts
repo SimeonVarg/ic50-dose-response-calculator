@@ -54,6 +54,14 @@ export interface ParseResult {
   data: RawDataPoint[];
   excludedRowCount: number;
   totalRowCount: number;
+  /** Original CSV file text, verbatim — used for the data provenance viewer */
+  rawCsv: string;
+  /** Concentration unit inferred from the column name (e.g. 'µM', 'nM', 'mM') */
+  detectedUnit?: 'µM' | 'nM' | 'mM';
+  /** Number of replicates averaged per concentration: concentration → replicate count */
+  replicateCounts?: Record<number, number>;
+  /** Number of leading metadata rows skipped before the column header row */
+  metadataRowsSkipped?: number;
 }
 
 /** Normalize options */
@@ -99,7 +107,21 @@ export type PipelineStage =
   | { stage: 'normalizing'; parseResult: ParseResult; controls: ControlValues }
   | { stage: 'normalized'; data: NormalizedDataPoint[]; parseResult: ParseResult }
   | { stage: 'fitting'; data: NormalizedDataPoint[] }
-  | { stage: 'complete'; fitResult: FitResult; normalizedData: NormalizedDataPoint[]; curvePoints: CurvePoint[] }
+  | {
+      stage: 'complete';
+      fitResult: FitResult;
+      normalizedData: NormalizedDataPoint[];
+      curvePoints: CurvePoint[];
+      parseResult: ParseResult;
+      controlValues: ControlValues;
+    }
+  | {
+      stage: 'column-selection';
+      headers: string[];
+      columnPreviews: Record<string, string[]>;
+      rawCsv: string;
+      file: File;
+    }
   | { stage: 'error'; error: AppError; previousStage?: string };
 
 /** Upload zone props */
