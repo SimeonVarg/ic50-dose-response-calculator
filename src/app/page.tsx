@@ -8,10 +8,11 @@ import DoseResponseChart from '@/components/DoseResponseChart';
 import ResultsPanel from '@/components/ResultsPanel';
 import ErrorDisplay from '@/components/ErrorDisplay';
 import DemoSelector from '@/components/DemoSelector';
+import ColumnSelectorPanel from '@/components/ColumnSelectorPanel';
 import { DemoDataset } from '@/lib/demo-data';
 
 export default function Home() {
-  const { state, uploadFile, setControls, runDemo, reset } = usePipeline();
+  const { state, uploadFile, setControls, runDemo, selectColumns, reset } = usePipeline();
   const [activeDemoInfo, setActiveDemoInfo] = useState<DemoDataset | null>(null);
 
   const uploadZoneState = (() => {
@@ -46,32 +47,32 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen gradient-subtle-bg">
-      <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-        {/* Header */}
-        <header className="mb-14 text-center">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50/50 px-3 py-1">
-            <span className="h-1.5 w-1.5 rounded-full bg-blue-500 animate-pulse" />
-            <span className="text-xs font-medium text-blue-700">Client-side • No data leaves your browser</span>
+    <main className="min-h-screen">
+      <div className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
+        {/* Header — asymmetric, left-aligned */}
+        <header className="mb-16 max-w-2xl">
+          <div className="mb-5 inline-flex items-center gap-2.5">
+            <span className="h-2 w-2 rounded-full bg-teal-500" />
+            <span className="text-[11px] font-medium uppercase tracking-widest text-clinical-400">
+              Client-side computation
+            </span>
           </div>
-          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-            <span className="gradient-text">IC50</span>{' '}
-            <span className="text-gray-900">Dose-Response Calculator</span>
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl leading-[1.05]">
+            <span className="text-teal-400">IC50</span>{' '}
+            <span className="text-white">Calculator</span>
           </h1>
-          <p className="mx-auto mt-3 text-sm font-medium text-gray-400">
-            Made by Amrith Rajesh and Simeon Varghese
-          </p>
-          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-gray-500">
+          <p className="mt-5 text-sm leading-relaxed text-clinical-400 max-w-lg">
             Upload plate reader CSV data to compute IC50 values via 4-parameter
-            logistic regression. Visualize sigmoidal dose-response curves instantly.
+            logistic regression. All computation runs locally.
           </p>
-          {/* Subtle gradient divider */}
-          <div className="mx-auto mt-8 h-px w-32 rounded-full gradient-accent opacity-40" aria-hidden="true" />
+          <p className="mt-3 text-xs text-clinical-500">
+            By Amrith Rajesh & Simeon Varghese
+          </p>
         </header>
 
         {/* Upload zone + Demo: shown in idle or error state */}
         {(state.stage === 'idle' || state.stage === 'error') && (
-          <section className="mb-10 space-y-8">
+          <section className="mb-12 space-y-10">
             <UploadZone
               onFileAccepted={uploadFile}
               onError={() => {}}
@@ -81,7 +82,6 @@ export default function Home() {
               }
             />
 
-            {/* Demo selector */}
             {state.stage === 'idle' && (
               <DemoSelector onSelectDemo={handleDemoSelect} />
             )}
@@ -90,49 +90,59 @@ export default function Home() {
 
         {/* Error display */}
         {state.stage === 'error' && (
-          <section className="mb-10">
+          <section className="mb-12">
             <ErrorDisplay error={state.error} onReset={handleReset} />
           </section>
         )}
 
-        {/* Processing indicator */}
+        {/* Processing — precise progress bar, not a spinner */}
         {isProcessing && (
-          <section className="mb-10 flex flex-col items-center gap-4 py-12">
-            <div className="relative">
-              <div className="absolute inset-0 rounded-full gradient-accent opacity-20 blur-lg" aria-hidden="true" />
-              <svg
-                className="relative h-12 w-12 animate-spin text-blue-600"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <circle
-                  className="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  strokeWidth="4"
+          <section className="mb-12 py-16">
+            <div className="max-w-sm mx-auto">
+              <div className="flex items-center justify-between mb-3">
+                <span className="label-muted">
+                  {state.stage === 'parsing' && 'Parsing CSV'}
+                  {state.stage === 'normalizing' && 'Normalizing'}
+                  {state.stage === 'fitting' && 'Fitting 4PL model'}
+                </span>
+                <span className="text-xs font-mono text-clinical-500">
+                  {state.stage === 'parsing' && '1/3'}
+                  {state.stage === 'normalizing' && '2/3'}
+                  {state.stage === 'fitting' && '3/3'}
+                </span>
+              </div>
+              <div className="h-1 w-full rounded-full bg-clinical-800 overflow-hidden">
+                <div
+                  className="h-full bg-teal-500 rounded-full transition-all duration-500 ease-out"
+                  style={{
+                    width:
+                      state.stage === 'parsing'
+                        ? '33%'
+                        : state.stage === 'normalizing'
+                        ? '66%'
+                        : '90%',
+                  }}
                 />
-                <path
-                  className="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                />
-              </svg>
+              </div>
             </div>
-            <p className="text-sm font-medium text-gray-600">
-              {state.stage === 'parsing' && 'Parsing CSV…'}
-              {state.stage === 'normalizing' && 'Normalizing data…'}
-              {state.stage === 'fitting' && 'Fitting 4PL curve…'}
-            </p>
+          </section>
+        )}
+
+        {/* Column selector: shown when auto-detection fails */}
+        {state.stage === 'column-selection' && (
+          <section className="mb-12">
+            <ColumnSelectorPanel
+              headers={state.headers}
+              columnPreviews={state.columnPreviews}
+              onConfirm={selectColumns}
+              onCancel={handleReset}
+            />
           </section>
         )}
 
         {/* Control selector: shown when parsed */}
         {state.stage === 'parsed' && (
-          <section className="mb-10">
+          <section className="mb-12">
             <ControlSelector
               parseResult={state.result}
               onSubmit={setControls}
@@ -140,25 +150,24 @@ export default function Home() {
           </section>
         )}
 
-        {/* Results: chart + panel wrapped for PNG export */}
+        {/* Results: chart + panel */}
         {state.stage === 'complete' && (
           <section className="space-y-8">
-            {/* Demo info banner */}
+            {/* Demo info — flat, dense */}
             {activeDemoInfo && (
-              <div className="rounded-xl border border-blue-100 bg-gradient-to-r from-blue-50 to-purple-50 p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-semibold text-gray-900">
-                      Demo: {activeDemoInfo.drugName} vs {activeDemoInfo.cellLine}
-                    </p>
-                    <p className="mt-0.5 text-xs text-gray-500">
-                      {activeDemoInfo.description}
-                    </p>
-                  </div>
-                  <span className="rounded-full bg-white px-3 py-1 text-xs font-medium text-blue-700 shadow-sm border border-blue-100">
-                    Expected IC50 {activeDemoInfo.expectedIC50}
+              <div className="flex items-center justify-between surface-primary rounded-lg px-5 py-3">
+                <div>
+                  <span className="text-sm font-medium text-clinical-100">
+                    {activeDemoInfo.drugName}
+                  </span>
+                  <span className="mx-2 text-clinical-600">·</span>
+                  <span className="text-sm text-clinical-400">
+                    {activeDemoInfo.cellLine}
                   </span>
                 </div>
+                <span className="font-mono text-xs text-clinical-500 bg-clinical-800/40 px-2.5 py-1 rounded border border-clinical-700/40">
+                  demo dataset
+                </span>
               </div>
             )}
 
@@ -175,14 +184,17 @@ export default function Home() {
               />
               <ResultsPanel
                 fitResult={state.fitResult}
+                normalizedData={state.normalizedData}
+                parseResult={state.parseResult}
+                controlValues={state.controlValues}
                 exportTargetId="export-target"
               />
             </div>
 
-            <div className="flex justify-center pt-4">
+            <div className="flex justify-start pt-6">
               <button
                 onClick={handleReset}
-                className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition-all hover:border-gray-300 hover:shadow-md"
+                className="inline-flex items-center gap-2 rounded-md border border-clinical-700 bg-clinical-800/60 px-4 py-2 text-sm font-medium text-clinical-300 hover:text-white hover:border-clinical-500 hover:bg-clinical-800 transition-all duration-150 motion-safe:active:scale-[0.97]"
               >
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
@@ -193,13 +205,10 @@ export default function Home() {
           </section>
         )}
 
-        {/* Footer */}
-        <footer className="mt-20 border-t border-gray-200/60 pt-8 text-center">
-          <p className="text-xs text-gray-400">
-            IC50 Dose-Response Calculator • 4PL Logistic Regression • Levenberg-Marquardt Optimization
-          </p>
-          <p className="mt-1 text-[10px] text-gray-300">
-            All computation runs locally in your browser. No data is transmitted to any server.
+        {/* Footer — minimal */}
+        <footer className="mt-24 pt-8 border-t border-clinical-800/60">
+          <p className="text-[11px] text-clinical-600 font-mono">
+            4PL Logistic Regression · Levenberg-Marquardt · All data stays in your browser
           </p>
         </footer>
       </div>

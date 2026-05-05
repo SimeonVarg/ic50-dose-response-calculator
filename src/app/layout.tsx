@@ -14,9 +14,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-gray-50 font-sans text-gray-900 antialiased">
-        {/* Subtle gradient accent bar at the top */}
-        <div className="h-1 w-full gradient-accent" aria-hidden="true" />
+      <body className="min-h-screen antialiased">
+        {/* Thin teal accent line — clinical, not decorative */}
+        <div className="h-[2px] w-full bg-teal-600" aria-hidden="true" />
         {children}
       </body>
     </html>
